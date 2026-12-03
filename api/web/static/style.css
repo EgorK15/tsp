@@ -71,10 +71,11 @@ dl.props dd { margin: 0; }
     background: #eaeef2;
     white-space: nowrap;
 }
-.badge.queue { background: #ddf4ff; }
-.badge.ready { background: #dafbe1; }
-.badge.presented { background: #e8e8e8; }
-.badge.lost { background: #ffebe9; }
+.badge.stage-new { background: #ddf4ff; }
+.badge.stage-in_work, .badge.stage-clarification { background: #fff8c5; }
+.badge.stage-ready { background: #dafbe1; }
+.badge.stage-presented { background: #e8e8e8; }
+.badge.stage-lost { background: #ffebe9; }
 .badge.p1 { background: #ffebe9; color: var(--danger); }
 .badge.p2 { background: #fff8c5; color: var(--warn); }
 .badge.p3 { background: #eaeef2; }

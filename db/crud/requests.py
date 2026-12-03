@@ -21,6 +21,11 @@ ROLE_STAGES = {
 }
 
 
+def next_stages(from_code, role):
+    """Стадии, в которые роль может перевести заявку: по тем же таблицам, что проверяет change_stage."""
+    return [code for code in TRANSITIONS[from_code] if role == "head" or code in ROLE_STAGES[role]]
+
+
 def create_request(session, deal_id, category_id, title, description, created_by):
     now = datetime.now(timezone.utc)
     stage = stages.get_stage_by_code(session, "new")

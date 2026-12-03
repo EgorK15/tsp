@@ -1,8 +1,8 @@
-"""Вход, регистрация, выход и главная страница веб-интерфейса."""
+"""Вход, регистрация и выход из веб-интерфейса."""
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.security import OAuth2PasswordRequestForm
 
-from api.deps import get_current_user, get_db
+from api.deps import get_db
 from api.routers import auth as auth_api
 from api.schemas.users import UserRegister
 from api.security import COOKIE_NAME, EXPIRE_MINUTES
@@ -54,8 +54,3 @@ def logout():
     response = redirect(f"{PREFIX}/login")
     response.delete_cookie(COOKIE_NAME, path=PREFIX)
     return response
-
-
-@router.get("/")
-def home(request: Request, user=Depends(get_current_user)):
-    return render(request, "home.html", user=user)
