@@ -9,6 +9,15 @@
 <body>
 <header class="top">
     <a class="brand" href="/ui/">ТехОчередь</a>
+    {% if user %}
+    <nav>
+        <a href="/ui/">Главная</a>
+    </nav>
+    <div class="who">
+        <span>{{ user.full_name }} · {{ ROLE_NAMES[user.role] }}</span>
+        <form method="post" action="/ui/logout"><button class="secondary" type="submit">Выйти</button></form>
+    </div>
+    {% endif %}
 </header>
 <main>
     {% block content %}{% endblock %}

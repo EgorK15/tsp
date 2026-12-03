@@ -3,11 +3,14 @@ import os
 from datetime import datetime
 from http import HTTPStatus
 from pathlib import Path
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
+
+from api.security import COOKIE_NAME
 
 PREFIX = "/ui"
 WEB_DIR = Path(__file__).parent
@@ -43,8 +46,23 @@ def redirect(path):
     return RedirectResponse(path, status_code=303)
 
 
+def login_redirect(request: Request):
+    """Без входа или с истёкшим токеном — на форму входа, после неё обратно на ту же страницу."""
+    target = request.scope["path"] + (f"?{request.url.query}" if request.url.query else "")
+    response = redirect(f"{PREFIX}/login?next={quote(target)}")
+    response.delete_cookie(COOKIE_NAME, path=PREFIX)
+    return response
+
+
+def safe_next(path):
+    """Куда вернуть после входа: только страницы веб-интерфейса, чтобы ссылка не увела на чужой сайт."""
+    return path if path and path.startswith(f"{PREFIX}/") else f"{PREFIX}/"
+
+
 def error_page(request: Request, status_code, detail):
     """Ошибка на странице: тот же код ответа, что у REST, и понятный текст."""
+    if status_code == 401:
+        return login_redirect(request)
     phrase = HTTPStatus(status_code).phrase if status_code in HTTPStatus._value2member_map_ else ""
     return render(request, "error.html", status_code, status=status_code,
                   title=ERROR_TITLES.get(status_code, "Ошибка"), detail="" if detail == phrase else detail)

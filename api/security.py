@@ -9,6 +9,8 @@ load_dotenv()
 SECRET_KEY = os.getenv("JWT_SECRET", "dev-secret")
 ALGORITHM = "HS256"
 EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "60"))
+# Веб-интерфейс хранит тот же JWT в cookie: браузерная форма не умеет ставить заголовок Authorization.
+COOKIE_NAME = "access_token"
 
 
 def create_access_token(user):

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<section class="panel narrow">
+    <h1>Регистрация</h1>
+    <p class="muted">Новый пользователь получает роль менеджера, другие роли выдаёт руководитель.</p>
+    <form class="stack" method="post" action="/ui/register">
+        <label>E-mail
+            <input type="email" name="email" value="{{ values.email or '' }}" required>
+            {{ field_error(errors, "email") }}
+        </label>
+        <label>ФИО
+            <input type="text" name="full_name" value="{{ values.full_name or '' }}" required>
+            {{ field_error(errors, "full_name") }}
+        </label>
+        <label>Пароль
+            <input type="password" name="password" minlength="6" required>
+            {{ field_error(errors, "password") }}
+        </label>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="muted">Уже есть аккаунт? <a href="/ui/login">Вход</a></p>
+</section>
+{% endblock %}
