@@ -5,6 +5,7 @@
 <div class="head-row">
     <h1>Заявка №{{ item.id }}. {{ item.title }}</h1>
     <div class="actions">
+        <a class="button secondary" href="/ui/requests/{{ item.id }}/edit">Изменить</a>
         {% if can_delete %}
         <form method="post" action="/ui/requests/{{ item.id }}/delete">
             <button class="danger" type="submit">Удалить</button>

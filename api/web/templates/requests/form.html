@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% set heading = "Заявка №%s: правка" % item.id if item else "Новая заявка в техотдел" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="panel" style="max-width: 640px">
+    <h1>{{ heading }}</h1>
+    {% if errors %}<div class="alert-box error">Проверьте поля формы.</div>{% endif %}
+    <form class="stack" method="post" action="{{ '/ui/requests/%s/edit' % item.id if item else '/ui/requests/new' }}">
+        {% if "deal_id" in fields %}
+        <label>Сделка
+            <select name="deal_id" class="{{ 'invalid' if errors.deal_id }}">
+                <option value="">— выберите сделку —</option>
+                {% for deal in deals %}
+                <option value="{{ deal.id }}" {% if values.deal_id | string == deal.id | string %}selected{% endif %}>
+                    №{{ deal.id }} · {{ deal.title }} ({{ deal.client_name }})</option>
+                {% endfor %}
+            </select>
+            {{ field_error(errors, "deal_id") }}
+        </label>
+        {% endif %}
+        {% if "category_id" in fields %}
+        <label>Категория оборудования
+            <select name="category_id" class="{{ 'invalid' if errors.category_id }}">
+                <option value="">— выберите категорию —</option>
+                {% for id, name in categories.items() %}
+                <option value="{{ id }}" {% if values.category_id | string == id | string %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+            {{ field_error(errors, "category_id") }}
+        </label>
+        {% endif %}
+        {% if "title" in fields %}
+        <label>Название
+            <input type="text" name="title" maxlength="255" value="{{ values.title or '' }}" class="{{ 'invalid' if errors.title }}">
+            {{ field_error(errors, "title") }}
+        </label>
+        {% endif %}
+        {% if "description" in fields %}
+        <label>Описание задачи
+            <textarea name="description">{{ values.description or '' }}</textarea>
+            {{ field_error(errors, "description") }}
+        </label>
+        {% endif %}
+        {% if "result_url" in fields %}
+        <label>Ссылка на результат (КП)
+            <input type="text" name="result_url" maxlength="500" value="{{ values.result_url or '' }}" class="{{ 'invalid' if errors.result_url }}">
+            {{ field_error(errors, "result_url") }}
+        </label>
+        {% endif %}
+        <div class="actions">
+            <button type="submit">{{ "Сохранить" if item else "Создать заявку" }}</button>
+            <a class="button secondary" href="{{ '/ui/requests/%s' % item.id if item else '/ui/requests' }}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

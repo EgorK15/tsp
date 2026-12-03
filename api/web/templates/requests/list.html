@@ -4,6 +4,9 @@
 {% block content %}
 <div class="head-row">
     <h1>Заявки{% if deal_id %} по сделке №{{ deal_id }}{% endif %}</h1>
+    {% if user.role == "manager" %}
+    <a class="button" href="/ui/requests/new{{ '?deal_id=%s' % deal_id if deal_id }}">Новая заявка</a>
+    {% endif %}
 </div>
 <form class="filters" method="get" action="/ui/requests">
     {% if deal_id %}<input type="hidden" name="deal_id" value="{{ deal_id }}">{% endif %}
