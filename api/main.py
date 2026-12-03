@@ -8,7 +8,6 @@ from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -16,7 +15,7 @@ from api.routers import auth, categories, dashboard, deals, notifications, reque
 from api.web import auth as web_auth
 from api.web import home as web_home
 from api.web import requests as web_requests
-from api.web.render import PREFIX, WEB_DIR, error_page, is_page
+from api.web.render import error_page, is_page
 from db.database import SessionLocal
 from events.hooks import publish_after_commit, request_scope
 from events.publisher import EventPublisher
@@ -53,8 +52,6 @@ for router in [auth.router, users.router, categories.router, deals.router, reque
 # Веб-интерфейс (ЛР6): страницы вызывают те же функции, что и REST-ручки выше.
 for router in [web_auth.router, web_home.router, web_requests.router]:
     app.include_router(router)
-
-app.mount(f"{PREFIX}/static", StaticFiles(directory=WEB_DIR / "static"), name="web-static")
 
 
 @app.middleware("http")
