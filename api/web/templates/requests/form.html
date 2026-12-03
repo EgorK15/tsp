@@ -3,7 +3,7 @@
 {% set heading = "Заявка №%s: правка" % item.id if item else "Новая заявка в техотдел" %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
-<section class="panel" style="max-width: 640px">
+<section class="panel form-panel">
     <h1>{{ heading }}</h1>
     {% if errors %}<div class="alert-box error">Проверьте поля формы.</div>{% endif %}
     <form class="stack" method="post" action="{{ '/ui/requests/%s/edit' % item.id if item else '/ui/requests/new' }}">
