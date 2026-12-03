@@ -49,7 +49,10 @@
 {% endif %}
 
 <section class="panel">
-    <h2>Исполнители</h2>
+    <div class="head-row">
+        <h2>Исполнители</h2>
+        {% if can_assign %}<a class="button secondary" href="/ui/requests/{{ item.id }}/assign">Назначить</a>{% endif %}
+    </div>
     {% if assignees %}
     <ul>
         {% for a in assignees %}

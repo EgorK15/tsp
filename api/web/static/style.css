@@ -94,6 +94,7 @@ input, select, textarea {
     width: 100%;
 }
 textarea { min-height: 90px; resize: vertical; }
+input[type="radio"], input[type="checkbox"] { width: auto; }
 .field-error { color: var(--danger); font-weight: 400; font-size: 13px; }
 .invalid { border-color: var(--danger); }
 

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Назначение исполнителей{% endblock %}
+{% block content %}
+<div class="head-row">
+    <h1>Исполнители заявки №{{ item.id }}</h1>
+    <a class="button secondary" href="/ui/requests/{{ item.id }}">К заявке</a>
+</div>
+<section class="panel">
+    <p>{{ item.title }}</p>
+    {% if candidates %}
+    <p class="muted">Специалисты отсортированы от наименьшей загрузки. Выберите одного основного исполнителя.</p>
+    <form class="stack" method="post" action="/ui/requests/{{ item.id }}/assign">
+        {{ field_error(errors, "main_id") }}
+        {{ field_error(errors, "co_ids") }}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Специалист</th><th>Загрузка</th><th>Индекс</th><th>Основной</th><th>Соисполнитель</th></tr></thead>
+                <tbody>
+                {% for candidate in candidates %}
+                {% set id = candidate.user_id | string %}
+                <tr>
+                    <td>{{ candidate.full_name }}</td><td>{{ candidate.load }}</td><td>{{ candidate.load_index }} %</td>
+                    <td><input type="radio" name="main_id" value="{{ id }}" aria-label="Основной: {{ candidate.full_name }}"
+                               {% if values.main_id == id %}checked{% endif %}></td>
+                    <td><input type="checkbox" name="co_ids" value="{{ id }}" aria-label="Соисполнитель: {{ candidate.full_name }}"
+                               {% if id in values.co_ids %}checked{% endif %}></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="actions"><button type="submit">Сохранить назначение</button></div>
+    </form>
+    {% else %}<p class="empty">Для категории заявки нет доступных специалистов.</p>{% endif %}
+</section>
+{% endblock %}

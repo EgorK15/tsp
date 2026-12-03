@@ -92,6 +92,7 @@ def request_card(request: Request, request_id: int, session=Depends(get_db), set
         history=requests_api.request_history(request_id, session, user),
         stage_names={s.code: s.name for s in stages},
         next_stages=next_stages(item.stage_code, user.role),
+        can_assign=user.role == "head",
         can_delete=user.role in ("manager", "head"),
     )
 
