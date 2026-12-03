@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="head-row">
+    <h1>Уведомления</h1>
+    {% if unread %}
+    <a class="button secondary" href="/ui/notifications">Показать все</a>
+    {% else %}
+    <a class="button secondary" href="/ui/notifications?unread=true">Только непрочитанные</a>
+    {% endif %}
+</div>
+<section class="panel">
+    {% if items %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Дата</th><th>Уведомление</th><th>Статус</th></tr></thead>
+            <tbody>
+            {% for item, text in items %}
+            <tr>
+                <td>{{ item.created_at | dt }}</td><td>{{ text }}</td>
+                <td>
+                    {% if item.read_at %}
+                    <span class="muted">Прочитано {{ item.read_at | dt }}</span>
+                    {% else %}
+                    <form method="post" action="/ui/notifications/{{ item.id }}/read{{ '?unread=true' if unread }}">
+                        <button class="secondary" type="submit">Отметить прочитанным</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">{{ "Непрочитанных уведомлений нет." if unread else "Уведомлений нет." }}</p>{% endif %}
+</section>
+{% endblock %}
