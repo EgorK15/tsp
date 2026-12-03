@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api.routers import auth, categories, dashboard, deals, notifications, requests, settings, users
 from api.web import auth as web_auth
+from api.web import deals as web_deals
 from api.web import home as web_home
 from api.web import requests as web_requests
 from api.web.render import error_page, is_page
@@ -50,7 +51,7 @@ for router in [auth.router, users.router, categories.router, deals.router, reque
     app.include_router(router)
 
 # Веб-интерфейс (ЛР6): страницы вызывают те же функции, что и REST-ручки выше.
-for router in [web_auth.router, web_home.router, web_requests.router]:
+for router in [web_auth.router, web_home.router, web_requests.router, web_deals.router]:
     app.include_router(router)
 
 
