@@ -1,0 +1,44 @@
+{% macro field_error(errors, name) -%}
+    {% if errors and errors[name] %}<span class="field-error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro stage_badge(code, name) -%}
+    <span class="badge stage-{{ code }}">{{ name }}</span>
+{%- endmacro %}
+
+{% macro priority_badge(priority) -%}
+    <span class="badge p{{ priority }}">П{{ priority }}</span>
+{%- endmacro %}
+
+{% macro flags(item) -%}
+    {% if item.is_overdue %}<span class="badge alert">просрочена</span>{% endif %}
+    {% if item.needs_return %}<span class="badge">вернуть менеджеру</span>{% endif %}
+{%- endmacro %}
+
+{% macro requests_table(items, categories) -%}
+{% if items %}
+<div class="table-wrap">
+<table>
+    <thead>
+    <tr><th>№</th><th>Заявка</th><th>Сделка</th><th>Категория</th><th>Стадия</th><th>Приоритет</th><th>Отметки</th><th>Создана</th></tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.id }}</td>
+        <td><a href="/ui/requests/{{ item.id }}">{{ item.title }}</a></td>
+        <td>№{{ item.deal_id }}</td>
+        <td>{{ categories.get(item.category_id, "—") }}</td>
+        <td>{{ stage_badge(item.stage_code, item.stage_name) }}</td>
+        <td>{{ priority_badge(item.priority) }}</td>
+        <td>{{ flags(item) }}</td>
+        <td>{{ item.created_at | dt }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Заявок нет.</p>
+{% endif %}
+{%- endmacro %}

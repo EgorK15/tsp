@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stage_badge, priority_badge, flags %}
+{% block title %}Заявка №{{ item.id }}{% endblock %}
+{% block content %}
+<div class="head-row">
+    <h1>Заявка №{{ item.id }}. {{ item.title }}</h1>
+    <div class="actions">
+        <a class="button secondary" href="/ui/requests/{{ item.id }}/edit">Изменить</a>
+        {% if can_delete %}
+        <form method="post" action="/ui/requests/{{ item.id }}/delete">
+            <button class="danger" type="submit">Удалить</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<section class="panel">
+    <dl class="props">
+        <dt>Стадия</dt><dd>{{ stage_badge(item.stage_code, item.stage_name) }} {{ flags(item) }}</dd>
+        <dt>Приоритет</dt><dd>{{ priority_badge(item.priority) }}</dd>
+        <dt>Сделка</dt>
+        <dd>№{{ item.deal_id }}{% if deal %} · {{ deal.title }}, {{ deal.client_name }}{% endif %}</dd>
+        <dt>Категория</dt><dd>{{ category or "—" }}</dd>
+        <dt>Создана</dt><dd>{{ item.created_at | dt }}</dd>
+        <dt>Стадия с</dt><dd>{{ item.stage_changed_at | dt }}</dd>
+        {% if item.ready_at %}<dt>КП готово</dt><dd>{{ item.ready_at | dt }}</dd>{% endif %}
+        {% if item.closed_at %}<dt>Закрыта</dt><dd>{{ item.closed_at | dt }}</dd>{% endif %}
+        <dt>Результат</dt>
+        {# Ссылкой — только http(s): адрес вида javascript:… выполнился бы в браузере того, кто кликнет. #}
+        <dd>{% if item.result_url and item.result_url.startswith(("http://", "https://")) %}
+            <a href="{{ item.result_url }}" rel="noopener noreferrer" target="_blank">{{ item.result_url }}</a>
+            {%- else %}{{ item.result_url or "—" }}{% endif %}</dd>
+        <dt>Описание</dt><dd>{{ item.description or "—" }}</dd>
+    </dl>
+</section>
+
+{% if next_stages %}
+<section class="panel">
+    <h2>Перевести в стадию</h2>
+    <div class="actions">
+        {% for code in next_stages %}
+        <form method="post" action="/ui/requests/{{ item.id }}/stage">
+            <input type="hidden" name="to" value="{{ code }}">
+            <button class="{{ 'danger' if code == 'lost' else 'secondary' }}" type="submit">{{ stage_names[code] }}</button>
+        </form>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="panel">
+    <h2>Исполнители</h2>
+    {% if assignees %}
+    <ul>
+        {% for a in assignees %}
+        <li>{{ a.full_name }} — {{ "основной" if a.is_main else "соисполнитель" }}, с {{ a.assigned_at | dt }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Пока не назначены.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>История стадий</h2>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>Когда</th><th>Из</th><th>В</th></tr></thead>
+        <tbody>
+        {% for h in history %}
+        <tr>
+            <td>{{ h.changed_at | dt }}</td>
+            <td>{{ stage_names[h.from_stage] if h.from_stage else "—" }}</td>
+            <td>{{ stage_names[h.to_stage] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endblock %}
