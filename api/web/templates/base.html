@@ -13,6 +13,9 @@
     <nav>
         <a href="/ui/">Главная</a>
         <a href="/ui/requests">Заявки</a>
+        {% if user.role in ("manager", "head") %}<a href="/ui/deals">Сделки</a>{% endif %}
+        {% if user.role == "head" %}<a href="/ui/dashboard">Дашборд</a>{% endif %}
+        <a href="/ui/notifications">Уведомления</a>
     </nav>
     <div class="who">
         <span>{{ user.full_name }} · {{ ROLE_NAMES[user.role] }}</span>

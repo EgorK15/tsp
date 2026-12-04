@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% set heading = "Редактирование сделки" if deal else "Новая сделка" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+    <h1>{{ heading }}</h1>
+    {% if errors %}<div class="alert-box error">Проверьте поля формы.</div>{% endif %}
+    <form class="stack" method="post" action="{{ '/ui/deals/%s/edit' % deal.id if deal else '/ui/deals/new' }}">
+        <label>Название
+            <input name="title" maxlength="255" value="{{ values.get('title', '') }}" class="{{ 'invalid' if errors.title }}">
+            {{ field_error(errors, "title") }}
+        </label>
+        <label>Клиент
+            <input name="client_name" maxlength="255" value="{{ values.get('client_name', '') }}" class="{{ 'invalid' if errors.client_name }}">
+            {{ field_error(errors, "client_name") }}
+        </label>
+        <label>Сумма
+            <input name="amount" inputmode="decimal" value="{{ values.get('amount', '') }}" class="{{ 'invalid' if errors.amount }}">
+            {{ field_error(errors, "amount") }}
+        </label>
+        <label>Заполнение ТЗ, %
+            <input name="tz_percent" inputmode="numeric" value="{{ values.get('tz_percent', '') }}" class="{{ 'invalid' if errors.tz_percent }}">
+            {{ field_error(errors, "tz_percent") }}
+        </label>
+        {% for name, label in axes %}
+        <label>{{ label }}
+            <select name="{{ name }}" class="{{ 'invalid' if errors[name] }}">
+                {% for value, text in axis_labels.items() %}
+                <option value="{{ value }}" {% if values.get(name, "none") == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+            {{ field_error(errors, name) }}
+        </label>
+        {% endfor %}
+        <div class="actions">
+            <button type="submit">{{ "Сохранить" if deal else "Создать сделку" }}</button>
+            <a class="button secondary" href="{{ '/ui/deals/%s' % deal.id if deal else '/ui/deals' }}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

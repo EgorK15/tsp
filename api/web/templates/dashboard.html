@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_badge, stage_badge %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<h1>Дашборд отдела</h1>
+<section class="panel">
+    <h2>Просроченные заявки</h2>
+    {% if report.overdue %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Заявка</th><th>Стадия</th><th>Приоритет</th><th>Возраст, раб. дн.</th></tr></thead>
+            <tbody>
+            {% for item in report.overdue %}
+            <tr>
+                <td><a href="/ui/requests/{{ item.id }}">№{{ item.id }} · {{ item.title }}</a></td>
+                <td>{{ stage_badge(item.stage, stages.get(item.stage, item.stage)) }}</td>
+                <td>{{ priority_badge(item.priority) }}</td><td>{{ item.age }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">Просроченных заявок нет.</p>{% endif %}
+</section>
+<section class="panel">
+    <h2>Медиана сроков подготовки КП</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Приоритет</th><th>Медиана, раб. дн.</th></tr></thead>
+            <tbody>
+            {% for priority, days in report.median_days | dictsort %}
+            <tr><td>{{ priority_badge(priority) }}</td><td>{{ days if days is not none else "—" }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="panel">
+    <h2>Готовые КП без презентации</h2>
+    {% if report.ready_without_presentation %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Заявка</th><th>Готово с</th><th>Ожидание, дн.</th></tr></thead>
+            <tbody>
+            {% for item in report.ready_without_presentation %}
+            <tr>
+                <td><a href="/ui/requests/{{ item.id }}">№{{ item.id }} · {{ item.title }}</a></td>
+                <td>{{ item.ready_at | dt }}</td><td>{{ item.days_waiting }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">Нет КП, ожидающих презентации дольше норматива.</p>{% endif %}
+</section>
+<section class="panel">
+    <h2>Загрузка специалистов</h2>
+    {% if report.load %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Специалист</th><th>Загрузка</th><th>Индекс</th></tr></thead>
+            <tbody>
+            {% for item in report.load %}
+            <tr>
+                <td>{{ item.full_name }}</td><td>{{ item.load }}</td>
+                <td><span class="badge {{ 'alert' if item.load_index > 100 }}">{{ item.load_index }} %</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">Нет активных специалистов.</p>{% endif %}
+</section>
+{% endblock %}

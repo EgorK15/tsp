@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_badge, requests_table %}
+{% block title %}Сделка №{{ deal.id }}{% endblock %}
+{% block content %}
+<div class="head-row">
+    <h1>Сделка №{{ deal.id }}. {{ deal.title }}</h1>
+    <div class="actions">
+        {% if user.role == "manager" %}
+        <a class="button" href="/ui/requests/new?deal_id={{ deal.id }}">Заявка в техотдел</a>
+        {% endif %}
+        <a class="button secondary" href="/ui/deals/{{ deal.id }}/edit">Изменить</a>
+        <form method="post" action="/ui/deals/{{ deal.id }}/delete">
+            <button type="submit" class="danger">Удалить</button>
+        </form>
+    </div>
+</div>
+<section class="panel">
+    <dl class="props">
+        <dt>Клиент</dt><dd>{{ deal.client_name }}</dd>
+        <dt>Сумма</dt><dd>{{ "%.2f" | format(deal.amount) }}</dd>
+        <dt>ТЗ заполнено</dt><dd>{{ deal.tz_percent }} %</dd>
+        {% for name, label in axes %}
+        <dt>{{ label }}</dt><dd>{{ axis_labels[deal[name].value] }}</dd>
+        {% endfor %}
+        <dt>Приоритет</dt><dd>{{ priority_badge(deal.priority) }}
+            {% if deal.needs_return %}<span class="badge">вернуть менеджеру</span>{% endif %}</dd>
+        <dt>Дата создания</dt><dd>{{ deal.created_at | dt }}</dd>
+    </dl>
+</section>
+<section class="panel">
+    <h2>Заявки по сделке</h2>
+    {{ requests_table(items, categories) }}
+</section>
+{% endblock %}

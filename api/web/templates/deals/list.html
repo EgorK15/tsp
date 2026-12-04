@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import priority_badge %}
+{% block title %}Сделки{% endblock %}
+{% block content %}
+<div class="head-row">
+    <h1>Сделки</h1>
+    {% if user.role == "manager" %}<a class="button" href="/ui/deals/new">Создать сделку</a>{% endif %}
+</div>
+<section class="panel">
+    {% if deals %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Название</th><th>Клиент</th><th>Сумма</th><th>Приоритет</th><th>Отметки</th></tr></thead>
+            <tbody>
+            {% for deal in deals %}
+            <tr>
+                <td><a href="/ui/deals/{{ deal.id }}">{{ deal.title }}</a></td><td>{{ deal.client_name }}</td>
+                <td>{{ "%.2f" | format(deal.amount) }}</td><td>{{ priority_badge(deal.priority) }}</td>
+                <td>{% if deal.needs_return %}<span class="badge">вернуть менеджеру</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="empty">Сделок нет.</p>{% endif %}
+</section>
+{% endblock %}
